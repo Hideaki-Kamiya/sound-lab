@@ -12,7 +12,7 @@ const presets=[
  {id:'water',name:'水の中の声',label:'残す音の上のはんい',min:250,max:1600,step:50,value:650,unit:' Hz',win:100,tag:'高い波を弱める',desc:'高い振動数の波を弱くし、さらに波を少しずらしてゆらす。水の中のような聞こえ方を作るモデル。',look:'細かい波がへって、波の形がなめらかになる。'},
  {id:'megaphone',name:'メガホン',label:'波をゆがめる強さ',min:1,max:8,step:.5,value:4,unit:' 倍',win:50,tag:'波をえらび、ゆがめる',desc:'中くらいの振動数を残してから波を強くし、山と谷を丸くつぶす。メガホンのようなかたい音になる。',look:'波のふれはばが変わり、別の振動数の波も生まれる。'},
  {id:'broken',name:'こわれたスピーカー',label:'山と谷の高さの上限',min:10,max:90,step:5,value:30,unit:'%',win:35,tag:'山と谷を切る',desc:'波の山と谷を決めた高さで切り落とす。元の波にはなかった角ができ、新しい振動数の波が生まれる。',look:'波の山や谷が平らになる。振動数の図では細かい波が増える。'},
- {id:'tremolo',name:'ふるえる声',label:'1秒間に音の大きさがゆれる回数',min:1,max:12,step:.5,value:5,unit:' Hz',win:500,tag:'ふれはばをゆらす',desc:'波に、0から1の間でゆっくり変わる数をかける。音が大きくなったり小さくなったりする。',look:'波の大きさがくり返し小さくなる。波の間かくはほとんど変わらない。'},
+ {id:'tremolo',name:'ふるえる声',label:'1秒間に音の大きさがゆれる回数',min:1,max:12,step:.5,value:5,unit:' Hz',win:500,tag:'ふれはばをゆらす',desc:'波に、0.12から1の間でゆっくり変わる数をかける。音が大きくなったり小さくなったりする。',look:'波の大きさがくり返し小さくなる。波の間かくはほとんど変わらない。'},
  {id:'bath',name:'お風呂場の声',label:'はね返る音の量',min:0,max:100,step:5,value:70,unit:'%',win:1000,tag:'おくれた波を重ねる',desc:'少しずつちがう時間だけおくれた声を何度も重ねる。かべではね返る音が残るようすを作る。',look:'元の声が小さくなった後でも、音が残る場所ができる。'},
  {id:'vocoder',name:'楽器のような声',label:'楽器のもとになる波の振動数',min:70,max:250,step:5,value:110,unit:' Hz',win:50,tag:'声の特徴をうつす',desc:'声をいくつもの振動数のはんいに分け、それぞれの音の大きさの変化を、楽器のもとになる波にうつす（ボコーダー）。',look:'波の細かいくり返しが、えらんだ楽器の波の間かくに近づく。'}
 ];
@@ -84,6 +84,7 @@ const section=document.createElement('section');section.id='effects';section.cla
 <div id="fxDirectionBox" class="row" hidden><label for="fxDirection">どちらに変える？</label><select id="fxDirection"><option value="up">男声 → 女声風（高い方）</option><option value="down">女声 → 男声風（低い方）</option></select></div>
 <div class="control"><label for="fxParam"><span id="fxParamLabel"></span><output id="fxParamValue"></output></label><input type="range" id="fxParam"><div class="fx-limits"><span id="fxMin"></span><span id="fxMax"></span></div></div>
 <p id="fxStats" class="legend"></p>
+<div class="chart" id="fxMethod" hidden><h3 id="fxMethodTitle">波を作り変える手じゅん</h3><p id="fxMethodIntro" class="explain"></p><canvas id="fxMethodCanvas" width="1060" height="390" role="img" aria-label="声を変える手順を表したモデル図"></canvas><p id="fxMethodConclusion" class="legend"></p><p class="note">見やすいように単純にしたモデルです。下の本物の声の図とは分けて考えましょう。</p></div>
 <div class="row"><button id="fxOriginal" disabled>▶ 元の声</button><button id="fxPlay" class="primary" disabled>▶ 変えた声</button><button id="fxStop">■ 止める</button><button id="fxReset">はじめにもどす</button><span id="fxStatus" class="status" role="status"></span></div>
 <div class="chart"><h3>音の見る場所</h3><canvas id="fxOverview" width="1050" height="168" role="img" aria-label="元と変えた音の全体、拡大する場所"></canvas><div class="grid"><div class="control"><label for="fxTime">見る場所（元の声のはじめから）<output id="fxTimeValue">—</output></label><input type="range" id="fxTime" min="0" max="1" step=".005" value="0"></div><div class="control"><label for="fxWindow">拡大する時間</label><select id="fxWindow"><option value="20">20ミリ秒</option><option value="35">35ミリ秒</option><option value="40">40ミリ秒</option><option value="50">50ミリ秒</option><option value="100">100ミリ秒</option><option value="200">200ミリ秒</option><option value="500">500ミリ秒</option><option value="1000">1秒</option><option value="2000">2秒</option></select></div></div></div>
 <div class="compare"><div class="chart"><h3>波を大きく見る</h3><canvas id="fxZoom" width="700" height="280" role="img" aria-label="同じ時間、同じふれはばの目もりで元の声と変えた声を比べる"></canvas><p id="fxRange" class="note"></p></div><div class="chart"><h3>振動数ごとの波の強さ</h3><canvas id="fxSpectrum" width="700" height="280" role="img" aria-label="元と変えた声の振動数の強さの比較"></canvas><p class="note"><span class="blue">青：元の声</span>　<span class="gold">黄：変えた声</span>　見る場所の近くの約85ミリ秒を調べています。同じ目もりで表示。</p></div></div>
@@ -94,7 +95,99 @@ const style=document.createElement('style');style.textContent=`
 `;document.head.append(style);E('experiments').after(section);
 const jump=document.querySelector('nav.jump'),link=document.createElement('a');link.href='#effects';link.textContent='④ 声の波をいろいろ変える';jump.append(link);
 let current=presets[0],a=null,b=null,pending=0,lastStart=-1,lastEnd=-1,seq=0;
-function label(){const v=Number(E('fxParam').value);E('fxParamValue').value=(current.id==='robot'||current.id==='vocoder')?hzWithNote(v):v+current.unit;E('fxStats').textContent=stats(current,v,E('fxDirection').value)}
+function label(){const v=Number(E('fxParam').value);E('fxParamValue').value=(current.id==='robot'||current.id==='vocoder')?hzWithNote(v):v+current.unit;E('fxStats').textContent=stats(current,v,E('fxDirection').value);drawEffectMethod(current.id,v,E('fxDirection').value)}
+function drawEffectMethod(id,v,dir){
+ const box=E('fxMethod');box.hidden=id==='robot';if(id==='robot')return;
+ const cv=E('fxMethodCanvas'),c=cv.getContext('2d'),W=cv.width,L=68,R=W-30,span=R-L,blue=BLUE,mint=MINT,gold=GOLD,purple='#c5a3ff',red='#ff9a9a';
+ const sin=(f,t)=>Math.sin(TAU*f*t),cl=(x,l,h)=>Math.max(l,Math.min(h,x));
+ const text=(title,intro,conclusion)=>{E('fxMethodTitle').textContent=title;E('fxMethodIntro').textContent=intro;E('fxMethodConclusion').textContent=conclusion;cv.setAttribute('aria-label',title+'。'+intro+' '+conclusion);};
+ function init(h){cv.height=h;c.clearRect(0,0,W,h);}
+ function row(y,title,fn,{duration=.04,color=blue,scale=1,positive=false,limit=null,env=null,label=''}={}){
+  const top=y+12,h=66,mid=positive?top+h-5:top+h/2,ys=positive?h-10:h/2-4,X=t=>L+span*t/duration,Y=x=>mid-ys*x/scale;
+  txt(c,title,L,y-1,color,'left',20);if(label)txt(c,label,R,y-1,'#a7bacb','right',17);
+  c.fillStyle='#102132';c.fillRect(L,top,span,h);for(let k=0;k<=4;k++){let x=L+span*k/4;line(c,x,top,x,top+h,'#314658');txt(c,String(Math.round(duration*1000*k/4))+(k===4?' ms':''),x,top+h+17,'#a7bacb',k===4?'right':'center',14);}line(c,L,mid,R,mid,'#53697d');
+  if(limit!==null){c.save();c.setLineDash([6,4]);for(let n of [-limit,limit])line(c,L,Y(n),R,Y(n),red,2);c.restore();}
+  function curve(f,col,dashed=false){c.save();if(dashed)c.setLineDash([5,4]);c.beginPath();for(let j=0;j<=1600;j++){let t=duration*j/1600,x=X(t),y=Y(f(t));j?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle=col;c.lineWidth=2.7;c.stroke();c.restore();}
+  if(env){curve(env,mint,true);if(!positive)curve(t=>-env(t),mint,true);}
+  curve(fn,color);
+ }
+ function arrow(y,label){txt(c,'↓ '+label,L,y,gold,'left',18);}
+ // Twice applied Butterworth low/high filters, as used in the audio processing.
+ function response(f,cut,high){let w=TAU*f/rate,wc=TAU*cut/rate,z=Math.tan(w/2)/Math.tan(wc/2);return high?z**4/(1+z**4):1/(1+z**4);}
+ function spectrum(y,title,values,fs,{range=null,col=blue,max=6500}={}){
+  const top=y+9,h=95,X=f=>L+span*f/max;
+  txt(c,title,L,y-3,col,'left',20);c.fillStyle='#102132';c.fillRect(L,top,span,h);
+  if(range){c.fillStyle='#6ce0cf22';c.fillRect(X(range[0]),top,X(range[1])-X(range[0]),h);}
+  line(c,L,top+h,R,top+h,'#53697d');
+  fs.forEach((f,i)=>{let x=X(f),val=values[i],height=h*.85*val;c.fillStyle=col;c.fillRect(x-7,top+h-height,14,height);txt(c,Math.round(f),x,top+h+17,'#a7bacb','center',13);});
+  txt(c,'Hz',R,top+h+17,'#a7bacb','right',13);
+ }
+ if(id==='phone'||id==='water'){
+  let phone=id==='phone',freq=phone?[100,500,1000,2200,4000,6000]:[100,300,650,1200,2400,4800],vals=[.74,.85,.62,.95,.7,.6],lo=phone?300:0,hi=v,filtered=vals.map((a,i)=>a*response(freq[i],hi,false)*(phone?response(freq[i],lo,true):1));
+  init(phone?330:475);text(phone?'電話：いらない振動数を弱くする':'水の中の声：細かい波を弱くする',phone?'元の声を振動数ごとの波に分け、300 Hzから上の設定値までの波を中心に残します。':'細かい波ほど弱くします。さらに、残った波を少し前後にずらしてゆらします。',phone?'低すぎる波と高すぎる波を弱くすると、電話のような声になる。':'高い波がへって、こもった声になる。さらに少しゆらぐ。');
+  spectrum(24,'元の声：いろいろな振動数の波',vals,freq,{range:[lo,hi],max:6500});arrow(166,phone?'緑のはんいを中心に残す（外側の波はだんだん弱くなる）':'緑のはんいより高い波をだんだん弱くする');
+  spectrum(193,'残した波',filtered,freq,{range:[lo,hi],col:gold,max:6500});
+  if(!phone){arrow(335,'残した波を少しずらす（おくれる時間が変わる）');row(365,'おくれの変化',t=>.5+.5*sin(2.5,t),{duration:.8,positive:true,color:mint,label:'0〜3 ms のおくれ'});}
+  return;
+ }
+ if(id==='gender'||id==='child'){
+  let t=v/100,pp=Math.pow(id==='child'?1.85:dir==='up'?1.62:.65,t),ff=Math.pow(id==='child'?1.42:dir==='up'?1.20:.83,t);
+  init(470);text(id==='child'?'子ども風：高さと口のひびきを変える':'男声・女声風：高さと口のひびきを別々に変える','声の高さは波1回の長さで決まります。声の感じは、口やのどがどの振動数を強くするかでも変わります。','波の間かくだけでなく、強くひびく振動数の山も別々に動かす。話す長さは同じ。');
+  row(21,'元の声：波の間かく',t=>sin(150,t),{duration:.04,label:'150 Hz の例'});
+  arrow(127,'波の間かくを変える（③の方法）');
+  row(151,'高さを変えた波',t=>sin(150*pp,t),{duration:.04,color:gold,label:Math.round(150*pp)+' Hz（高さ '+pp.toFixed(2)+'倍）'});
+  const max=4000,X=f=>L+span*f/max,env=(f,ratio)=>.85*Math.exp(-(((f-650*ratio)/(260*ratio))**2)/2)+.65*Math.exp(-(((f-1600*ratio)/(330*ratio))**2)/2)+.42*Math.exp(-(((f-2450*ratio)/(360*ratio))**2)/2);
+  txt(c,'さらに、口やのどで強くなる波の山を動かす（フォルマント）',L,276,'#edf3f9','left',20);
+  for(let [ratio,color,y,label] of [[1,blue,295,'元のひびき'],[ff,gold,375,'変えたひびき']]){c.fillStyle='#102132';c.fillRect(L,y,span,60);for(let k=0;k<=4;k++)line(c,X(k*1000),y,X(k*1000),y+60,'#314658');c.beginPath();for(let k=0;k<=800;k++){let f=k*max/800,x=X(f),yy=y+60-58*env(f,ratio);k?c.lineTo(x,yy):c.moveTo(x,yy);}c.strokeStyle=color;c.lineWidth=3;c.stroke();txt(c,label,L+8,y+18,color,'left',15);}
+  for(let k=0;k<=4;k++)txt(c,k*1000+(k===4?' Hz':''),X(k*1000),454,'#a7bacb',k===4?'right':'center',14);return;
+ }
+ if(id==='monster'){
+  let w=v/100,f=t=>.6*sin(200,t),g=t=>.6*sin(128,t),h=t=>.6*sin(128,t-.0028*(1+sin(2.1,t))),sum=t=>(1-w*.72)*f(t)+w*(.66*g(t)+.33*h(t));
+  init(490);text('怪物の声：低くした声を重ねる','同じ声の高さを低くし、さらに少しゆれた低い声を作って、元の声にたし算します。','低い波が重なると、太くうなるような声になる。');
+  row(23,'元の声（200 Hz の例）',f,{duration:.05});
+  row(134,'低い声（128 Hz）',g,{duration:.05,color:mint});
+  row(245,'少しゆらした低い声',h,{duration:.05,color:purple});
+  arrow(353,'同じ時こくの波の高さを、決めた量だけたし算する');
+  row(380,'3つを重ねた波',sum,{duration:.05,color:gold,scale:1.4});return;
+ }
+ if(id==='alien'){
+  let f=40,delay=t=>.006*(1+sin(v,t)),duration=.4;
+  init(375);text('宇宙人の声：波の間かくをゆらす','音を少しおくらせます。そのおくれを、時間とともにふやしたりへらしたりします。','おくれがへると波の間かくがせまくなり、ふえると広くなる。高さがゆれる。');
+  row(22,'元の波（同じ間かく）',t=>sin(f,t),{duration});
+  row(142,'おくらせる時間（0〜12 ms）',t=>delay(t)/.012,{duration,color:mint,positive:true,label:v+'回/秒'});
+  row(262,'間かくが変わった波',t=>sin(f,t-delay(t)),{duration,color:gold});return;
+ }
+ if(id==='megaphone'||id==='broken'){
+  let mega=id==='megaphone',duration=.025,f=t=>mega?.55*sin(160,t)+.3*sin(800,t)+.15*sin(4000,t):sin(200,t),mid=t=>.3*sin(800,t),lim=v/100,final=t=>mega?Math.tanh(v*mid(t))*.65:cl(f(t),-lim,lim);
+  init(mega?375:265);text(mega?'メガホン：波を強くして、山と谷を丸くつぶす':'こわれたスピーカー：山と谷を切る',mega?'中くらいの振動数の波を残し、強くします。大きすぎる山と谷は丸くつぶします。':'音が大きすぎると、スピーカーが元の波の形どおりに動けなくなることがあります。',mega?'波が丸くつぶれると、元にはなかった振動数の波も生まれる。':'赤い線をこえた部分を切ると角ができ、元にはない細かい波が生まれる。');
+  row(22,'元の波',f,{duration,limit:mega?null:lim});
+  if(mega){row(142,'中くらいの波を残す（800 Hz の例）',mid,{duration,color:mint});row(262,'強くして、丸くつぶした波',final,{duration,color:gold,label:'強さ '+v+'倍'});}
+  else {arrow(133,'赤い線より上・下を切り落とす');row(151,'山と谷が平らになった波',final,{duration,color:gold,limit:lim,label:'上限 '+v+'%'});}return;
+ }
+ if(id==='tremolo'){
+  let f=t=>sin(30,t),g=t=>.12+.88*(.5+.5*Math.cos(TAU*v*t));
+  init(375);text('ふるえる声：音の大きさだけをゆらす','元の波に、0.12〜1の間でゆっくり変わる数をかけます。数が小さいとき、音も小さくなります。','波1回の間かくは同じ。ふれはばだけがくり返し大きく、小さくなる。');
+  row(22,'元の波（同じ大きさ）',f,{duration:1});
+  row(142,'かける数（0.12〜1）',g,{duration:1,positive:true,color:mint,label:v+'回/秒'});
+  row(262,'かけ算した波',t=>f(t)*g(t),{duration:1,color:gold,env:g});return;
+ }
+ if(id==='bath'){
+  let w=v/100,d=[.031,.047,.071,.099,.137,.181,.233],pulse=t=>t>=0&&t<=.026?Math.sin(Math.PI*t/.026)**2*sin(240,t):0,first=t=>pulse(t-.02),echo=t=>d.reduce((a,z)=>a+.25*w*first(t-z),0);
+  init(375);text('お風呂場の声：おくれて届く音をたし算する','かべではね返った音は、おくれて耳に届きます。いくつものおくれた波を元の波に重ねます。','元の声が終わっても、おくれた音が残る。実際の処理では、はね返りをさらに重ねる。');
+  row(22,'元の短い音',first,{duration:.3});
+  row(142,'おくれた7つの音（31〜233 ms）',echo,{duration:.3,color:mint,scale:1,label:'各音を小さくする'});
+  row(262,'元の音 ＋ おくれた音',t=>first(t)+echo(t),{duration:.3,color:gold,scale:1});return;
+ }
+ if(id==='vocoder'){
+  // Three representative bands show what is repeated in 12 actual bands.
+  init(408);text('楽器のような声：声の大きさの変化を楽器の波にうつす','声を振動数のはんいごとに分け、それぞれの音の大きさを調べます。その大きさで楽器の波をかけ算します。','大きさの変化は声から、細かい波の間かくは楽器から。実際は12のはんいで行い、最後に全部たし算する。');
+  const n=3,ww=263,gap=53,xx=[L,L+ww+gap,L+2*(ww+gap)],envs=[t=>.15+.8*Math.sin(Math.PI*t)**2,t=>.12+.75*Math.exp(-(((t-.3)/.2)**2)),t=>.1+.85*Math.exp(-(((t-.72)/.24)**2))],carrier=(t,i)=>Math.sin(TAU*(9+i*5)*t);
+  function mini(x,y,fn,color,positive=false){let h=66,mid=positive?y+h-4:y+h/2,scale=positive?h-8:h/2-4;c.fillStyle='#102132';c.fillRect(x,y,ww,h);line(c,x,mid,x+ww,mid,'#53697d');c.beginPath();for(let k=0;k<=400;k++){let t=k/400,px=x+ww*t,py=mid-scale*fn(t);k?c.lineTo(px,py):c.moveTo(px,py);}c.strokeStyle=color;c.lineWidth=2.5;c.stroke();}
+  ['声の大きさ','楽器の波','かけ算した波'].forEach((z,i)=>txt(c,z,xx[i],25,[blue,mint,gold][i],'left',19));
+  for(let i=0;i<n;i++){let y=42+i*99;txt(c,['低いはんい','中くらい','高いはんい'][i],L-9,y+29,'#a7bacb','right',11);mini(xx[0],y,envs[i],blue,true);mini(xx[1],y,t=>carrier(t,i),mint);mini(xx[2],y,t=>envs[i](t)*carrier(t,i),gold);txt(c,'×',xx[1]-gap/2,y+40,'#edf3f9','center',24);txt(c,'＝',xx[2]-gap/2,y+40,'#edf3f9','center',24);}
+  txt(c,'↓  それぞれの黄色い波をたし算する → 楽器のような声',L,363,gold,'left',20);return;
+ }
+}
 function drawRobotMath(){
  let cv=E('robotMath'),c=cv.getContext('2d'),L=66,R=cv.width-30,W=R-L,t=Number(E('robotPoint').value),x=L+W*t/40;
  const f=u=>Math.sin(TAU*125*u/1000),g=u=>Math.cos(TAU*50*u/1000),h=u=>f(u)*g(u),rows=[[f,'青：元の波',BLUE,33],[g,'緑：かける波',MINT,140],[h,'黄：かけ算した波',GOLD,247]];
