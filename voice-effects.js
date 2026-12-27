@@ -3,7 +3,7 @@
 'use strict';
 const E=id=>document.getElementById(id),rate=SR,TAU=2*Math.PI;
 const presets=[
- {id:'robot',name:'ロボット',label:'かけ合わせる波の振動数',min:40,max:220,step:5,value:90,unit:' Hz',win:50,tag:'波のかけ算',desc:'元の波に、一定の振動数の波をかけ算する。プラス・マイナスが何度も入れかわるため、元の声とはちがう振動数の波が生まれる。',look:'波の向きや大きさが変わる。振動数の図には、もとの山とは別の山ができる。'},
+ {id:'robot',name:'ロボット',label:'かけ合わせる波の振動数',min:40,max:220,step:5,value:90,unit:' Hz',win:50,tag:'波のかけ算',desc:'同じ時こくにある2つの波の高さを、1つずつかけ算します。かける数がマイナスなら、元の波の上下が入れかわります。',look:'波の向きや大きさが変わる。振動数の図には、もとの山とは別の山ができる。'},
  {id:'phone',name:'電話',label:'通す音の上のはんい',min:1800,max:3600,step:100,value:3000,unit:' Hz',win:50,tag:'波をえらぶ',desc:'300 Hzより低い波と、上のはんいより高い波を弱くする。電話のように、中くらいの振動数の波を多く残す。',look:'振動数の図の低い方と高い方の波が小さくなる。'},
  {id:'gender',name:'男声・女声風',label:'変える大きさ',min:0,max:100,step:5,value:85,unit:'%',win:40,tag:'高さと声の質',desc:'声の高さと、口やのどで強くなる振動数の山（フォルマント）を別々に動かす。声の長さは変えない。',look:'波のくり返す間かくと、振動数の強い山が変わる。男声・女声の聞こえ方には個人差がある。'},
  {id:'child',name:'子ども風',label:'変える大きさ',min:0,max:100,step:5,value:85,unit:'%',win:40,tag:'高さと声の質',desc:'声の高さを上げ、口やのどで強くなる振動数の山（フォルマント）も高い方へ動かす。話す速さはなるべく同じにする。',look:'波のくり返す間かくがせまくなり、強い振動数の山も高い方へ動く。'},
@@ -75,6 +75,12 @@ const section=document.createElement('section');section.id='effects';section.cla
 <p>声の高さや速さだけでなく、波をかけ算したり、いらない振動数の波を弱くしたりして、声を変えてみよう。</p>
 <div class="fx-buttons" id="fxButtons">${presets.map(p=>'<button type="button" data-fx="'+p.id+'" aria-pressed="false">'+p.name+'</button>').join('')}</div>
 <div class="fx-detail"><h3 id="fxName"></h3><p class="explain" id="fxDesc"></p>
+<div class="chart" id="robotModel" hidden><h3>波のかけ算とは？（125 Hz と 50 Hz の波で考える）</h3><p>同じ時こくで、青い波の高さ × 緑の波の高さ ＝ 黄色い波の高さ。緑の波が0なら、黄色い波も0になります。</p>
+<canvas id="robotMath" width="1060" height="340" role="img" aria-label="同じ時こくの2つの波の値をかけ算し、3つ目の波の値を求める図"></canvas>
+<div class="control"><label for="robotPoint">白い線を動かして、かけ算しよう <output id="robotPointVal"></output></label><input id="robotPoint" type="range" min="0" max="40" value="10" step=".25"></div>
+<div class="row"><button id="robotPlus">プラスをかける</button><button id="robotZero">0をかける</button><button id="robotMinus">マイナスをかける</button></div>
+<div class="stat"><strong id="robotEquation" style="font-size:clamp(20px,3vw,30px)"></strong><p id="robotReason" class="explain"></p></div>
+<p class="note">この図はかけ算を見やすくするためのモデル。実際の声にも同じように波をかけています。下では、かける波の振動数を変えられます。</p></div>
 <div id="fxDirectionBox" class="row" hidden><label for="fxDirection">どちらに変える？</label><select id="fxDirection"><option value="up">男声 → 女声風（高い方）</option><option value="down">女声 → 男声風（低い方）</option></select></div>
 <div class="control"><label for="fxParam"><span id="fxParamLabel"></span><output id="fxParamValue"></output></label><input type="range" id="fxParam"><div class="fx-limits"><span id="fxMin"></span><span id="fxMax"></span></div></div>
 <p id="fxStats" class="legend"></p>
@@ -89,7 +95,27 @@ const style=document.createElement('style');style.textContent=`
 const jump=document.querySelector('nav.jump'),link=document.createElement('a');link.href='#effects';link.textContent='④ 声の波をいろいろ変える';jump.append(link);
 let current=presets[0],a=null,b=null,pending=0,lastStart=-1,lastEnd=-1,seq=0;
 function label(){const v=Number(E('fxParam').value);E('fxParamValue').value=(current.id==='robot'||current.id==='vocoder')?hzWithNote(v):v+current.unit;E('fxStats').textContent=stats(current,v,E('fxDirection').value)}
-function choose(id){current=presets.find(p=>p.id===id)||presets[0];for(const btn of E('fxButtons').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.fx===id));E('fxName').textContent=current.name+' — '+current.tag;E('fxParamLabel').textContent=current.label;E('fxDesc').textContent=current.desc;E('fxLook').textContent='図の見どころ：'+current.look;E('fxDirectionBox').hidden=id!=='gender';let param=E('fxParam');param.min=current.min;param.max=current.max;param.step=current.step;param.value=current.value;E('fxMin').textContent=current.min+current.unit;E('fxMax').textContent=current.max+current.unit;E('fxWindow').value=String(current.win);label();schedule(false)}
+function drawRobotMath(){
+ let cv=E('robotMath'),c=cv.getContext('2d'),L=66,R=cv.width-30,W=R-L,t=Number(E('robotPoint').value),x=L+W*t/40;
+ const f=u=>Math.sin(TAU*125*u/1000),g=u=>Math.cos(TAU*50*u/1000),h=u=>f(u)*g(u),rows=[[f,'青：元の波',BLUE,33],[g,'緑：かける波',MINT,140],[h,'黄：かけ算した波',GOLD,247]];
+ c.clearRect(0,0,cv.width,cv.height);
+ for(let [fn,label,col,top] of rows){let mid=top+31;
+  txt(c,label,L,top-10,col,'left',19);c.fillStyle='#102132';c.fillRect(L,top,W,62);
+  if(fn!==g){for(let k=0;k<4;k++){c.fillStyle=k%2?'#e36d6d15':'#6ce0cf10';let start=k===0?0:5+(k-1)*10,end=k===3?35:5+k*10;c.fillRect(L+W*start/40,top,W*(end-start)/40,62);}c.fillStyle='#6ce0cf10';c.fillRect(L+W*35/40,top,W*5/40,62);}
+  for(let i=0;i<=8;i++)line(c,L+W*i/8,top,L+W*i/8,top+62,'#35475a');line(c,L,mid,R,mid,'#627286');
+  for(let [v,yy] of [[1,mid-28],[0,mid],[-1,mid+28]])txt(c,String(v),L-10,yy+5,'#a7bacb','right',15);
+  c.beginPath();for(let k=0;k<=1000;k++){let xx=L+W*k/1000,yy=mid-28*fn(k*40/1000);k?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.strokeStyle=col;c.lineWidth=3;c.stroke();
+ }
+ c.save();c.setLineDash([5,4]);line(c,x,18,x,310,'#fff',2);c.restore();
+ for(let [fn,label,col,top] of rows){c.beginPath();c.arc(x,top+31-28*fn(t),6,0,TAU);c.fillStyle=col;c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();}
+ for(let k=0;k<=8;k++)txt(c,String(k*5),L+W*k/8,333,'#a7bacb','center',15);txt(c,'ms',R+24,333,'#a7bacb','right',14);
+ const fmt=v=>(Math.abs(v)<.000001?0:v).toFixed(2);const A=f(t),B=g(t),C=A*B;
+ E('robotPointVal').value=t.toFixed(2)+' ms';E('robotEquation').textContent=fmt(A)+' × ('+fmt(B)+') = '+fmt(C)+(Math.abs(B)<.000001?'':'（およその数）');
+ E('robotReason').textContent=Math.abs(B)<.000001?'0をかけると、元の波の高さがいくつでも0になる。':B<0?'マイナスをかけると、元の波のプラス・マイナスが逆になる。':'プラスをかけると、元の波の向きはそのまま。1より小さい数をかけると、小さくなる。';
+}
+E('robotPoint').oninput=drawRobotMath;
+for(const [id,t] of [['robotPlus',2],['robotZero',5],['robotMinus',10]])E(id).onclick=()=>{E('robotPoint').value=t;drawRobotMath()};
+function choose(id){current=presets.find(p=>p.id===id)||presets[0];for(const btn of E('fxButtons').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.fx===id));E('fxName').textContent=current.name+' — '+current.tag;E('fxParamLabel').textContent=current.label;E('fxDesc').textContent=current.desc;E('fxLook').textContent='図の見どころ：'+current.look;E('fxDirectionBox').hidden=id!=='gender';E('robotModel').hidden=id!=='robot';if(id==='robot')drawRobotMath();let param=E('fxParam');param.min=current.min;param.max=current.max;param.step=current.step;param.value=current.value;E('fxMin').textContent=current.min+current.unit;E('fxMax').textContent=current.max+current.unit;E('fxWindow').value=String(current.win);label();schedule(false)}
 function energetic(a){let best=-1,where=0,w=Math.min(a.length,Math.round(rate*.085));for(let i=0;i+w<=a.length;i+=Math.max(1,Math.round(rate*.02))){let q=0;for(let j=i;j<i+w;j+=4)q+=a[j]*a[j];if(q>best){best=q;where=i+w/2}}return where/rate}
 function schedule(selectionChanged){label();stop();E('fxPlay').disabled=true;E('fxOriginal').disabled=true;E('fxStatus').textContent='音を変えています…';clearTimeout(pending);let token=++seq;pending=setTimeout(()=>{if(token!==seq)return;if(!data){E('fxStatus').textContent='見本の声を読みこみ中…';return}try{let s=Number(E('start').value),e=Number(E('end').value);if(s!==lastStart||e!==lastEnd||!a){a=data.slice(Math.round(s*rate),Math.round(e*rate));lastStart=s;lastEnd=e;selectionChanged=true}b=effect(a,current.id,Number(E('fxParam').value),E('fxDirection').value);let old=Number(E('fxTime').value);E('fxTime').max=Math.max(a.length,b.length)/rate;E('fxTime').value=selectionChanged?energetic(a):Math.min(old,Number(E('fxTime').max));E('fxOriginal').disabled=E('fxPlay').disabled=false;E('fxStatus').textContent='';drawAll()}catch(e){E('fxStatus').textContent='音を変えられませんでした。';console.error(e)}},120)}
 function windowRange(){let span=Number(E('fxWindow').value)/1000,max=Math.max(a.length,b.length)/rate,center=Number(E('fxTime').value);span=Math.min(span,max);let start=clamp(center-span/2,0,Math.max(0,max-span));return {span,start,center}}

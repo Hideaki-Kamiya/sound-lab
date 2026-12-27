@@ -6,16 +6,16 @@
 </style></head><body><main>
 <header><a href="index.html">← じっけん教室</a><h1>声を変えてみよう</h1></header>
 <section class="panel"><h2>元の声を聞こう</h2><p>見本の声：かえる</p><audio id="original" src="kaeru-voice.wav" controls preload="metadata"></audio><div class="barrow"><label for="volume">共通の音量（おんりょう）</label><input id="volume" type="range" min="0" max="100" value="70"><output id="volVal" for="volume">70%</output></div><p id="status" class="status" role="status">見本の声を読みこんでいます…</p><div class="chart"><h3>音の波（全体）</h3><canvas id="whole" width="1060" height="170" role="img" aria-label="録音全体と選んだ場所の波"></canvas><p class="legend">黄色い帯：えらんだ場所</p></div><div class="grid"><div class="control"><label for="start">はじまり <output id="startVal">0.00 秒</output></label><input id="start" type="range" min="0" max="0" step=".01" value="0" disabled></div><div class="control"><label for="end">おわり <output id="endVal">—</output></label><input id="end" type="range" min="0" max="0" step=".01" value="0" disabled></div></div><div class="row"><button id="play" class="primary" disabled>▶ えらんだ場所を聞く</button><button id="stop">■ 止める</button><button id="all" disabled>全体をえらぶ</button><span id="length" class="note"></span></div><div class="chart"><h3>えらんだ場所の波</h3><canvas id="zoom" width="1060" height="145" role="img" aria-label="選んだ場所の波"></canvas></div><p class="note">下の実験は、すべてここでえらんだ場所を使います。</p></section>
-<nav class="jump"><a href="#pitch">① 高さだけ</a><a href="#speed">② 速さだけ</a><a href="#both">③ 高さと速さ</a></nav>
+<nav class="jump"><a href="#both">① 波をそのままちぢめる</a><a href="#speed">② 速さだけ</a><a href="#pitch">③ 高さだけ</a></nav>
 <div id="experiments"></div>
 </main><script src="note-name.js?v=20261227"></script><script>
 const $=id=>document.getElementById(id),SR=24000,BLUE='#65b9ff',GOLD='#ffd36a',MINT='#6ce0cf',clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const modes=[
-{id:'pitch',title:'① 声の高さだけを変える',description:'声が高くなっても、低くなっても、話す速さは同じにできるかな？',control:'声の高さ（振動数）を何倍にする？',method:'波を細かく切って重ねながら、音の長さを元にそろえます。声の感じも少し変わることがあります。'},
-{id:'speed',title:'② 声の速さだけを変える',description:'今度は、声の高さをそのままにして、速く話したり、ゆっくり話したりしてみよう。',control:'話す速さを何倍にする？',method:'短い波を切って重ね、波の間かくをなるべく変えずに、音の長さを変えます。'},
-{id:'both',title:'③ 高さと速さをいっしょに変える',description:'音をそのまま速く再生すると、声は高くなります。ゆっくり再生すると、声は低くなります。①②と聞きくらべよう。',control:'再生する速さを何倍にする？',method:'波を時間の向きにちぢめたり、のばしたりします。振動数と話す速さがいっしょに変わります。'}
+{id:'both',title:'① まず、波をそのままちぢめてみよう',description:'話す速さを2倍にしたい。音の波を横に半分にちぢめればいいのかな？',control:'再生する速さを何倍にする？',method:'波が1回ふるえる時間も半分になるので、声まで高くなってしまいます。',conclusion:'速さは2倍。でも、高さ（振動数）も2倍！'},
+{id:'speed',title:'② 声の高さを変えずに、速くするには？',description:'波の横はばを変えると、声の高さまで変わってしまう。そこで、波を短く切って、一部を取りのぞいてつなごう。',control:'話す速さを何倍にする？',method:'本物の声では、短く切った波の形がよく似たところを重ね、なめらかにつなぎます。図では1回分ずつ取りのぞく例を見せています。',conclusion:'長さは半分。でも、波1回の長さは同じ。声の高さは変わらない！'},
+{id:'pitch',title:'③ 話す速さを変えずに、声を高くするには？',description:'①のように波をちぢめると声は高くなる。でも、話す速さも変わってしまう。そこで、短くなった波を部分ごとにふやして、元の長さにもどそう。',control:'声の高さ（振動数）を何倍にする？',method:'本物の声では、波の形がよく似た短い部分を重ねて、長さを元にもどします。図では短い波を部分ごとにくり返す例を見せています。',conclusion:'長さは元と同じ。でも、波1回の長さは半分。声は高くなる！'}
 ];
-$('experiments').innerHTML=modes.map(m=>`<section class="panel" id="${m.id}"><h2>${m.title}</h2><p class="explain">${m.description}</p><div class="control"><label for="${m.id}Ratio">${m.control}<output id="${m.id}RatioVal" for="${m.id}Ratio">1.50 倍</output></label><input id="${m.id}Ratio" type="range" min="0.5" max="2" step="0.05" value="1.5" disabled><div class="ticks"><span>0.5倍</span><span>1倍（元の声）</span><span>2倍</span></div></div><div class="stats"><div class="stat"><small>高さ（振動数）</small><strong id="${m.id}Hz">—</strong></div><div class="stat"><small>音の長さ</small><strong id="${m.id}Time">—</strong></div></div><div class="row"><button id="${m.id}Original" disabled>▶ 元の声</button><button id="${m.id}Play" class="primary" disabled>▶ 変えた声</button><button class="stopAll">■ 止める</button><button id="${m.id}Reset" disabled>1倍にもどす</button><span id="${m.id}Status" class="status" role="status"></span></div><div class="compare"><div class="chart"><h3>実際の声の波</h3><canvas id="${m.id}Wave" width="660" height="250" role="img" aria-label="元の声と変えた声の波の長さを比べる図"></canvas></div><div class="chart"><h3>高さのしくみ（200 Hz（ソ3）の波で考える）</h3><canvas id="${m.id}Model" width="660" height="250" role="img" aria-label="元の200Hzの波と高さを変えた波のモデル"></canvas><p class="note">この図は高さをくらべるためのモデルで、実際の声とはちがいます。</p></div></div><p class="method">${m.method}</p></section>`).join('');
+$('experiments').innerHTML=modes.map(m=>`<section class="panel" id="${m.id}"><h2>${m.title}</h2><p class="explain">${m.description}</p><div class="chart"><h3>波を作り変える手じゅん（2倍の例・ms＝ミリ秒）</h3><canvas id="${m.id}Model" width="1060" height="${m.id==='both'?310:465}" role="img" aria-label="波を作り変える手順を示す図"></canvas><p class="legend">${m.conclusion}</p><p class="note">${m.method}</p></div><h3>実際の声で試そう</h3><div class="control"><label for="${m.id}Ratio">${m.control}<output id="${m.id}RatioVal" for="${m.id}Ratio">2.00 倍</output></label><input id="${m.id}Ratio" type="range" min="0.5" max="2" step="0.05" value="2" disabled><div class="ticks"><span>0.5倍</span><span>1倍（元の声）</span><span>2倍</span></div></div><div class="stats"><div class="stat"><small>高さ（振動数）</small><strong id="${m.id}Hz">—</strong></div><div class="stat"><small>音の長さ</small><strong id="${m.id}Time">—</strong></div></div><div class="row"><button id="${m.id}Original" disabled>▶ 元の声</button><button id="${m.id}Play" class="primary" disabled>▶ 変えた声</button><button class="stopAll">■ 止める</button><button id="${m.id}Reset" disabled>1倍にもどす</button><span id="${m.id}Status" class="status" role="status"></span></div><div class="chart"><h3>本物の声の波を大きく見る</h3><canvas id="${m.id}Wave" width="1060" height="250" role="img" aria-label="元の声と変えた声の波の短い部分を同じ時間の目もりで比べる図"></canvas><p class="note">上下とも同じ時間の長さ、同じふれはばの目もり。声が出ている場所の近くを見ています。変えた声の場所は目安です。</p></div></section>`).join('');
 let data=null,chosen=null,ctx=null,node=null,master=null,sourcePeak=.001,job=0,selectionTimer=0,ratioTimers={},results={};
 function stop(){if(node){try{node.stop()}catch{}node=null;}$('original').pause();}
 function updateVolume(){const v=Number($('volume').value)/100;$('volVal').value=Math.round(v*100)+'%';$('original').volume=v;if(master&&ctx)master.gain.setTargetAtTime(v,ctx.currentTime,.015);}
@@ -50,8 +50,46 @@ function stretch(a,speed,target=Math.max(1,Math.round(a.length/speed))){
 }
 function transform(a,id,r){if(r===1)return a.slice();if(id==='both')return resample(a,r);if(id==='speed')return stretch(a,r);return stretch(resample(a,r),1/r,a.length)}
 function peak(a){let p=.001;for(const v of a)p=Math.max(p,Math.abs(v));return p}
-function drawWave(m,a,b){let cv=$(m.id+'Wave'),c=cv.getContext('2d'),L=22,R=cv.width-18,n=Math.max(a.length,b.length),scale=Math.max(peak(a),peak(b));c.clearRect(0,0,cv.width,cv.height);txt(c,'元の声　'+(a.length/SR).toFixed(2)+' 秒',L,19,BLUE,'left',15);drawTrace(c,a,n,L,R,28,72,BLUE,scale);txt(c,'変えた声　'+(b.length/SR).toFixed(2)+' 秒',L,130,GOLD,'left',15);drawTrace(c,b,n,L,R,139,72,GOLD,scale);axis(c,L,R,213,n/SR,'秒');}
-function drawModel(m,r){let f=m.id==='speed'?1:r,cv=$(m.id+'Model'),c=cv.getContext('2d'),L=22,R=cv.width-18,span=.025;c.clearRect(0,0,cv.width,cv.height);for(let k=0;k<2;k++){let hz=200*(k?f:1),top=k?139:28,h=72,mid=top+h/2,col=k?GOLD:BLUE;txt(c,(k?'変えた波　':'元の波　') +hzWithNote(hz,Math.round(hz)),L,top-9,col,'left',15);c.fillStyle='#102132';c.fillRect(L,top,R-L,h);line(c,L,mid,R,mid,'#435568');for(let t=0;t<=5;t++)line(c,L+(R-L)*t/5,top,L+(R-L)*t/5,top+h,'#28394a');c.beginPath();for(let x=L;x<=R;x++){let y=mid-h*.39*Math.sin(2*Math.PI*hz*(x-L)/(R-L)*span);x===L?c.moveTo(x,y):c.lineTo(x,y)}c.strokeStyle=col;c.lineWidth=2;c.stroke();}axis(c,L,R,213,25,'ms',0);}
+function drawWave(m,a,b){
+ let cv=$(m.id+'Wave'),c=cv.getContext('2d'),L=24,R=cv.width-24,n=Math.min(Math.round(.04*SR),a.length,b.length),r=Number($(m.id+'Ratio').value);
+ let center=0,best=-1;for(let i=0;i+n<=a.length;i+=Math.max(1,n)){let e=0;for(let k=0;k<n;k+=4)e+=a[i+k]**2;if(e>best){best=e;center=i+Math.floor(n/2);}}
+ let i=clamp(center-Math.floor(n/2),0,a.length-n),j=clamp(Math.round(center/(m.id==='pitch'?1:r))-Math.floor(n/2),0,b.length-n),u=a.subarray(i,i+n),v=b.subarray(j,j+n),scale=Math.max(peak(u),peak(v));
+ c.clearRect(0,0,cv.width,cv.height);
+ for(const [arr,off,top,col,label] of [[u,i,28,BLUE,'元の声'],[v,j,139,GOLD,'変えた声']]){txt(c,label+'　'+(off/SR).toFixed(3)+' ～ '+((off+n)/SR).toFixed(3)+' 秒',L,top-8,col,'left',18);c.fillStyle='#102132';c.fillRect(L,top,R-L,72);line(c,L,top+36,R,top+36,'#435568');for(let k=0;k<=4;k++)line(c,L+(R-L)*k/4,top,L+(R-L)*k/4,top+72,'#28394a');c.beginPath();for(let k=0;k<arr.length;k++){let x=L+(R-L)*k/Math.max(1,arr.length-1),y=top+36-32*arr[k]/scale;k?c.lineTo(x,y):c.moveTo(x,y);}c.strokeStyle=col;c.lineWidth=2;c.stroke();}
+ axis(c,L,R,214,n/SR*1000,'ミリ秒',1,4);
+}
+function drawModel(m,r){
+ let cv=$(m.id+'Model'),c=cv.getContext('2d'),L=50,R=cv.width-40,W=R-L,cols=['#65b9ff','#6ce0cf','#c5a3ff','#ffd36a'],amp=[.68,1,.82,.55],X=t=>L+t/40*W;
+ c.clearRect(0,0,cv.width,cv.height);
+ const groups=[0,0,1,1,2,2,3,3];
+ const base=groups.map(g=>({g,d:5})),short=groups.map(g=>({g,d:2.5}));
+ function row(y,label,meta,steps){
+  txt(c,label,L,y+2,'#edf3f9','left',22);txt(c,meta,R,y+2,MINT,'right',20);
+  let top=y+13,h=63,mid=top+h/2,t=0;
+  c.fillStyle='#102132';c.fillRect(L,top,W,h);
+  for(let k=0;k<=8;k++)line(c,X(k*5),top,X(k*5),top+h,'#314658');line(c,L,mid,R,mid,'#576b7f');
+  for(let step of steps){let x=X(t),end=X(t+step.d),color=cols[step.g];c.fillStyle=step.skip?'#e36d6d25':color+'19';c.fillRect(x,top,end-x,h);if(step.copy){c.save();c.setLineDash([5,4]);c.strokeStyle=color;c.strokeRect(x+1,top+1,end-x-2,h-2);c.restore();}
+   c.save();if(step.skip){c.setLineDash([5,5]);color='#db8181';}c.beginPath();for(let k=0;k<=70;k++){let f=k/70,xx=x+(end-x)*f,yy=mid-27*amp[step.g]*Math.sin(2*Math.PI*f);k?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.strokeStyle=color;c.lineWidth=3;c.stroke();c.restore();
+   if(step.skip){line(c,x+5,top+5,end-5,top+h-5,'#e36d6d',1.4);line(c,x+5,top+h-5,end-5,top+5,'#e36d6d',1.4);}
+   t+=step.d;
+  }
+  line(c,X(t),top,X(t),top+h,'#edf3f9',2);for(let k=0;k<=8;k++){let x=X(k*5);txt(c,String(k*5),x,top+h+19,'#a7bacb','center',15);}txt(c,'ms',R+20,top+h+19,'#a7bacb','right',14);
+ }
+ function stepText(y,s){txt(c,'↓  '+s,L,y,'#ffd36a','left',19);}
+ row(20,'元の波（8回ふるえる）','40 ms ／ 1回 5 ms ／ '+hzWithNote(200,200),base);
+ if(m.id==='both'){stepText(143,'横はばを半分にちぢめる。波の数はそのまま。');row(187,'ちぢめた波（8回ふるえる）','20 ms ／ 1回 2.5 ms ／ '+hzWithNote(400,400),short);}
+ else if(m.id==='speed'){
+  stepText(143,'色ごとに波を切り、後ろの1回分（赤い×）を取りのぞく。');
+  row(187,'切り分けた波','残す波は横はばを変えない',base.map((s,i)=>({...s,skip:i%2===1})));
+  stepText(310,'残った波を左から順につなぐ。');
+  row(350,'つないだ波（4回ふるえる）','20 ms ／ 1回 5 ms ／ '+hzWithNote(200,200),base.filter((_,i)=>i%2===0));
+ }else{
+  stepText(143,'まず横はばを半分にちぢめて、声を高くする。');
+  row(187,'ちぢめた波（8回ふるえる）','20 ms ／ 1回 2.5 ms ／ '+hzWithNote(400,400),short);
+  stepText(310,'色ごとに短い波をもう一度足す（点線のわく）。横はばはそのまま。');
+  row(350,'長さをもどした波（16回ふるえる）','40 ms ／ 1回 2.5 ms ／ '+hzWithNote(400,400),[0,1,2,3].flatMap(g=>[{g,d:2.5},{g,d:2.5},{g,d:2.5,copy:true},{g,d:2.5,copy:true}]));
+ }
+}
 function ratios(m){let r=Number($(m.id+'Ratio').value);$(m.id+'RatioVal').value=r.toFixed(2)+' 倍';return r}
 function showStats(m,r){let f=m.id==='speed'?1:r,s=m.id==='pitch'?1:r,sz=chosen?chosen.length/SR:0;let hz=$(m.id+'Hz'),tm=$(m.id+'Time');hz.textContent=f===1?'同じ（1.00 倍）':f.toFixed(2)+' 倍';hz.classList.toggle('same',f===1);tm.textContent=chosen?(s===1?'同じ（'+sz.toFixed(2)+' 秒）':sz.toFixed(2)+' → '+(sz/s).toFixed(2)+' 秒'):'—';tm.classList.toggle('same',s===1);drawModel(m,r);}
 function processMode(m){if(!chosen)return;let r=ratios(m);showStats(m,r);let b=transform(chosen,m.id,r);results[m.id]=b;drawWave(m,chosen,b);$(m.id+'Play').disabled=false;$(m.id+'Status').textContent='';}
@@ -63,4 +101,4 @@ $('play').onclick=()=>{if(data)playArray(data.slice(Math.round(Number($('start')
 for(const m of modes){$(m.id+'Ratio').oninput=()=>scheduleMode(m);$(m.id+'Original').onclick=()=>playArray(chosen);$(m.id+'Play').onclick=()=>playArray(results[m.id]);$(m.id+'Reset').onclick=()=>{$(m.id+'Ratio').value=1;scheduleMode(m)};showStats(m,ratios(m));}
 for(const b of document.querySelectorAll('.stopAll'))b.onclick=stop;
 (async()=>{try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=new AC(1,1,SR);const r=await fetch('kaeru-voice.wav');if(!r.ok)throw Error('sample');const buf=await dec.decodeAudioData(await r.arrayBuffer());data=new Float32Array(buf.length);for(let ch=0;ch<buf.numberOfChannels;ch++){const a=buf.getChannelData(ch);for(let i=0;i<a.length;i++)data[i]+=a[i]/buf.numberOfChannels;}sourcePeak=peak(data);const dur=data.length/SR;$('start').max=Math.max(0,dur-.05);$('end').min=.05;$('end').max=dur;$('end').value=dur;for(const id of ['start','end','play','all'])$(id).disabled=false;for(const m of modes){$(m.id+'Ratio').disabled=$(m.id+'Reset').disabled=false;}$('status').textContent='見本の声（'+dur.toFixed(2)+' 秒）を読みこみました。';updateSelection();}catch(e){$('status').textContent='音を読みこめませんでした。';console.error(e)}})();
-</script><script src="voice-effects.js?v=20261227b"></script></body></html>
+</script><script src="voice-effects.js?v=20261227c"></script></body></html>
