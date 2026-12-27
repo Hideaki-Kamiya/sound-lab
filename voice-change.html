@@ -5,7 +5,7 @@
 :root{color-scheme:dark;font-family:system-ui,"Yu Gothic",sans-serif;background:#101925;color:#edf3f9;--mint:#6ce0cf;--muted:#a7bacb;--line:#35475a;--blue:#65b9ff;--gold:#ffd36a}*{box-sizing:border-box}body{margin:0}main{max-width:1200px;margin:auto;padding:22px clamp(12px,3vw,36px) 40px}header{display:flex;align-items:baseline;gap:20px;flex-wrap:wrap;margin-bottom:16px}a{color:var(--mint)}h1{margin:0;font-size:clamp(26px,4vw,40px)}h2{margin:0 0 10px;font-size:22px}h3{margin:0 0 8px;font-size:16px}p{color:var(--muted);line-height:1.6;margin:8px 0}.panel{background:#142131;border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0;scroll-margin-top:14px}.chart{background:#0c1520;border:1px solid var(--line);border-radius:9px;padding:12px;margin:10px 0}canvas{width:100%;height:auto;display:block}button{background:#233548;border:1px solid #567083;color:#edf3f9;border-radius:7px;padding:10px 15px;cursor:pointer;font:700 16px system-ui}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--mint);color:#10222a;border-color:var(--mint)}audio{width:100%;max-width:650px;display:block}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.control{background:#0c1520;border:1px solid var(--line);padding:10px 14px;border-radius:8px}.control label{display:flex;justify-content:space-between;font-weight:700;align-items:center;gap:8px}output{color:var(--gold);font-size:19px;font-variant-numeric:tabular-nums}input[type=range]{width:100%;height:26px;accent-color:var(--mint)}.note{font-size:13px}.status{color:var(--mint)}.legend{color:var(--gold);font-size:14px;font-weight:700}.jump{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.jump a{border:1px solid var(--line);border-radius:7px;background:#17293a;text-decoration:none;padding:9px 12px;font-weight:700}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.stat{background:#0c1520;border:1px solid var(--line);padding:10px 13px;border-radius:8px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:22px;margin-top:3px;color:var(--gold);font-variant-numeric:tabular-nums}.stat .same{color:var(--mint)}.compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.compare .chart{margin:0}.barrow{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 0}.barrow input{width:min(350px,100%);flex:1;min-width:150px}.ticks{position:relative;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}.ticks span:nth-child(2){position:absolute;left:33.333%;transform:translateX(-50%)}.blue{color:var(--blue)}.gold{color:var(--gold)}.explain{color:#edf3f9}.method{font-size:13px;color:var(--muted)}@media(max-width:700px){.grid,.compare{grid-template-columns:1fr}.panel{padding:12px}.stat strong{font-size:19px}}
 </style></head><body><main>
 <header><a href="index.html">← じっけん教室</a><h1>声を変えてみよう</h1></header>
-<section class="panel"><h2>元の声を聞こう</h2><p>見本の声：かえる</p><audio id="original" src="kaeru-voice.wav" controls preload="metadata"></audio><div class="barrow"><label for="volume">共通の音量（おんりょう）</label><input id="volume" type="range" min="0" max="100" value="70"><output id="volVal" for="volume">70%</output></div><p id="status" class="status" role="status">見本の声を読みこんでいます…</p><div class="chart"><h3>音の波（全体）</h3><canvas id="whole" width="1060" height="170" role="img" aria-label="録音全体と選んだ場所の波"></canvas><p class="legend">黄色い帯：えらんだ場所</p></div><div class="grid"><div class="control"><label for="start">はじまり <output id="startVal">0.00 秒</output></label><input id="start" type="range" min="0" max="0" step=".01" value="0" disabled></div><div class="control"><label for="end">おわり <output id="endVal">—</output></label><input id="end" type="range" min="0" max="0" step=".01" value="0" disabled></div></div><div class="row"><button id="play" class="primary" disabled>▶ えらんだ場所を聞く</button><button id="stop">■ 止める</button><button id="all" disabled>全体をえらぶ</button><span id="length" class="note"></span></div><div class="chart"><h3>えらんだ場所の波</h3><canvas id="zoom" width="1060" height="145" role="img" aria-label="選んだ場所の波"></canvas></div><p class="note">下の実験は、すべてここでえらんだ場所を使います。</p></section>
+<section class="panel"><h2>元の声をえらぼう</h2><div class="control"><div class="row"><button id="useSample" aria-pressed="true" disabled>見本の声：かえる</button><button id="recordVoice" class="primary">● 自分の声を録音する</button><button id="finishRecording" disabled>■ 録音を止める</button><output id="recordTime">0.0 / 7 秒</output></div><progress id="recordProgress" max="7" value="0" style="width:100%;height:12px;accent-color:var(--mint)" aria-label="録音した時間"></progress><p id="recordStatus" class="note" role="status">7秒まで録音できます。録音した声はこのページの中だけで使い、送信しません。</p></div><p id="sourceLabel" class="legend">今の声：見本の声（かえる）</p><audio id="original" src="kaeru-voice.wav" controls preload="metadata"></audio><div class="barrow"><label for="volume">共通の音量（おんりょう）</label><input id="volume" type="range" min="0" max="100" value="70"><output id="volVal" for="volume">70%</output></div><p id="status" class="status" role="status">見本の声を読みこんでいます…</p><div class="chart"><h3>音の波（全体）</h3><canvas id="whole" width="1060" height="170" role="img" aria-label="録音全体と選んだ場所の波"></canvas><p class="legend">黄色い帯：えらんだ場所</p></div><div class="grid"><div class="control"><label for="start">はじまり <output id="startVal">0.00 秒</output></label><input id="start" type="range" min="0" max="0" step=".01" value="0" disabled></div><div class="control"><label for="end">おわり <output id="endVal">—</output></label><input id="end" type="range" min="0" max="0" step=".01" value="0" disabled></div></div><div class="row"><button id="play" class="primary" disabled>▶ えらんだ場所を聞く</button><button id="stop">■ 止める</button><button id="all" disabled>全体をえらぶ</button><span id="length" class="note"></span></div><div class="chart"><h3>えらんだ場所の波</h3><canvas id="zoom" width="1060" height="145" role="img" aria-label="選んだ場所の波"></canvas></div><p class="note">下の実験は、すべてここでえらんだ場所を使います。</p></section>
 <nav class="jump"><a href="#both">① 波をそのままちぢめる</a><a href="#speed">② 速さだけ</a><a href="#pitch">③ 高さだけ</a></nav>
 <div id="experiments"></div>
 </main><script src="note-name.js?v=20261227"></script><script>
@@ -20,8 +20,8 @@ let data=null,chosen=null,ctx=null,node=null,master=null,sourcePeak=.001,job=0,s
 function stop(){if(node){try{node.stop()}catch{}node=null;}$('original').pause();}
 function updateVolume(){const v=Number($('volume').value)/100;$('volVal').value=Math.round(v*100)+'%';$('original').volume=v;if(master&&ctx)master.gain.setTargetAtTime(v,ctx.currentTime,.015);}
 $('volume').oninput=updateVolume;updateVolume();
-async function playArray(a){if(!a||!a.length)return;stop();try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();master??=ctx.createGain();master.disconnect();master.connect(ctx.destination);master.gain.value=Number($('volume').value)/100;const b=ctx.createBuffer(1,a.length,SR);b.copyToChannel(a,0);const n=ctx.createBufferSource();n.buffer=b;n.connect(master);node=n;n.onended=()=>{if(node===n)node=null;n.disconnect()};n.start();}catch(e){$('status').textContent='音を出せませんでした。';console.error(e)}}
-$('original').addEventListener('play',()=>{if(node){try{node.stop()}catch{}node=null;}});
+async function playArray(a){if(recordingBusy||!a||!a.length)return;stop();try{ctx??=new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();master??=ctx.createGain();master.disconnect();master.connect(ctx.destination);master.gain.value=Number($('volume').value)/100;const b=ctx.createBuffer(1,a.length,SR);b.copyToChannel(a,0);const n=ctx.createBufferSource();n.buffer=b;n.connect(master);node=n;n.onended=()=>{if(node===n)node=null;n.disconnect()};n.start();}catch(e){$('status').textContent='音を出せませんでした。';console.error(e)}}
+$('original').addEventListener('play',()=>{if(recordingBusy){$('original').pause();return;}if(node){try{node.stop()}catch{}node=null;}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function line(c,x,y,u,v,col='#35475a',w=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
 function txt(c,s,x,y,col='#a7bacb',al='left',size=14){c.font=size+'px system-ui';c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y)}
@@ -100,5 +100,83 @@ $('end').oninput=()=>{if(Number($('end').value)<=Number($('start').value))$('sta
 $('play').onclick=()=>{if(data)playArray(data.slice(Math.round(Number($('start').value)*SR),Math.round(Number($('end').value)*SR)))};$('stop').onclick=stop;$('all').onclick=()=>{$('start').value=0;$('end').value=data.length/SR;updateSelection()};
 for(const m of modes){$(m.id+'Ratio').oninput=()=>scheduleMode(m);$(m.id+'Original').onclick=()=>playArray(chosen);$(m.id+'Play').onclick=()=>playArray(results[m.id]);$(m.id+'Reset').onclick=()=>{$(m.id+'Ratio').value=1;scheduleMode(m)};showStats(m,ratios(m));}
 for(const b of document.querySelectorAll('.stopAll'))b.onclick=stop;
-(async()=>{try{const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=new AC(1,1,SR);const r=await fetch('kaeru-voice.wav');if(!r.ok)throw Error('sample');const buf=await dec.decodeAudioData(await r.arrayBuffer());data=new Float32Array(buf.length);for(let ch=0;ch<buf.numberOfChannels;ch++){const a=buf.getChannelData(ch);for(let i=0;i<a.length;i++)data[i]+=a[i]/buf.numberOfChannels;}sourcePeak=peak(data);const dur=data.length/SR;$('start').max=Math.max(0,dur-.05);$('end').min=.05;$('end').max=dur;$('end').value=dur;for(const id of ['start','end','play','all'])$(id).disabled=false;for(const m of modes){$(m.id+'Ratio').disabled=$(m.id+'Reset').disabled=false;}$('status').textContent='見本の声（'+dur.toFixed(2)+' 秒）を読みこみました。';updateSelection();}catch(e){$('status').textContent='音を読みこめませんでした。';console.error(e)}})();
-</script><script src="voice-effects.js?v=20261227c"></script></body></html>
+// Recording stays local: MediaRecorder -> mono samples -> the same data used by all experiments.
+const RECORD_LIMIT=7;
+let sampleData=null,sourceKind='sample',recordingBusy=false,activeRecorder=null,activeStream=null,recordTicker=null,recordTimer=null,recordStarted=0,recordURL=null;
+async function decodeMono(bytes,limit=Infinity){
+ const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,dec=new AC(1,1,SR),buf=await dec.decodeAudioData(bytes);
+ const n=Math.min(buf.length,Math.floor(limit*SR)),a=new Float32Array(n);
+ for(let ch=0;ch<buf.numberOfChannels;ch++){const x=buf.getChannelData(ch);for(let i=0;i<n;i++)a[i]+=x[i]/buf.numberOfChannels;}
+ return a;
+}
+function wavBlob(a){
+ const bytes=new ArrayBuffer(44+a.length*2),v=new DataView(bytes);
+ const str=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ str(0,'RIFF');v.setUint32(4,bytes.byteLength-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,a.length*2,true);
+ for(let i=0;i<a.length;i++){let x=clamp(a[i],-1,1);v.setInt16(44+i*2,Math.round(x*(x<0?32768:32767)),true);}
+ return new Blob([bytes],{type:'audio/wav'});
+}
+function useVoice(a,kind,url){
+ stop();data=a;chosen=null;sourceKind=kind;sourcePeak=peak(data);const dur=data.length/SR;
+ $('original').src=url;$('original').load();updateVolume();
+ $('sourceLabel').textContent='今の声：'+(kind==='recorded'?'自分の声':'見本の声（かえる）');
+ $('useSample').setAttribute('aria-pressed',String(kind==='sample'));
+ $('start').value=0;$('start').max=Math.max(0,dur-.05);
+ $('end').min=Math.min(.05,dur);$('end').max=dur;$('end').value=dur;
+ for(const id of ['start','end','play','all'])$(id).disabled=false;
+ for(const m of modes)$(m.id+'Ratio').disabled=$(m.id+'Reset').disabled=false;
+ $('status').textContent=(kind==='recorded'?'録音した声':'見本の声')+'（'+dur.toFixed(2)+' 秒）を使います。';
+ updateSelection();
+ // New recordings may have exactly the same duration: invalidate the effect cache explicitly.
+ document.dispatchEvent(new Event('voice-source-change'));
+}
+function setRecordingUI(busy,stoppable){
+ recordingBusy=busy;$('recordVoice').disabled=busy;$('finishRecording').disabled=!stoppable;$('useSample').disabled=busy||!sampleData;
+}
+function setRecordTime(sec){sec=clamp(sec,0,RECORD_LIMIT);$('recordProgress').value=sec;$('recordTime').value=sec.toFixed(1)+' / 7 秒';}
+function releaseMicrophone(){
+ clearInterval(recordTicker);clearTimeout(recordTimer);recordTicker=recordTimer=null;
+ if(activeStream)for(const track of activeStream.getTracks())track.stop();
+ activeStream=null;
+}
+function endRecording(){
+ if(!activeRecorder||activeRecorder.state==='inactive')return;
+ setRecordTime(Math.min(RECORD_LIMIT,(performance.now()-recordStarted)/1000));
+ $('finishRecording').disabled=true;$('recordStatus').textContent='録音した声を読みこんでいます…';
+ clearInterval(recordTicker);clearTimeout(recordTimer);
+ try{activeRecorder.stop();}catch{releaseMicrophone();activeRecorder=null;setRecordingUI(false,false);$('recordStatus').textContent='録音を止められませんでした。もう一度試してください。';}
+}
+$('finishRecording').onclick=endRecording;
+$('recordVoice').onclick=async()=>{
+ if(recordingBusy)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('recordStatus').textContent='このブラウザでは録音できません。マイクが使えるブラウザで開いてください。';return;}
+ stop();setRecordingUI(true,false);setRecordTime(0);$('recordStatus').textContent='マイクの使用をゆる可してください。';
+ try{
+  activeStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  let recorder=new MediaRecorder(activeStream),chunks=[],failed=false;activeRecorder=recorder;
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onerror=()=>{failed=true;releaseMicrophone();activeRecorder=null;setRecordingUI(false,false);$('recordStatus').textContent='録音できませんでした。もう一度試してください。';};
+  recorder.onstop=async()=>{
+   releaseMicrophone();if(failed)return;activeRecorder=null;
+   try{
+    let a=await decodeMono(await new Blob(chunks,{type:recorder.mimeType}).arrayBuffer(),RECORD_LIMIT);
+    if(a.length<SR*.05)throw Error('short recording');
+    let url=URL.createObjectURL(wavBlob(a)),old=recordURL;recordURL=url;useVoice(a,'recorded',url);if(old)URL.revokeObjectURL(old);
+    setRecordTime(a.length/SR);$('recordStatus').textContent='録音できました！ 下のどの実験でも、自分の声を使えます。';
+   }catch(e){$('recordStatus').textContent='録音した声を読みこめませんでした。もう一度試してください。';console.error(e);}
+   finally{setRecordingUI(false,false);}
+  };
+  recorder.start();recordStarted=performance.now();setRecordingUI(true,true);$('recordStatus').textContent='録音中… 7秒で自動的に止まります。';
+  recordTicker=setInterval(()=>setRecordTime((performance.now()-recordStarted)/1000),50);
+  recordTimer=setTimeout(endRecording,RECORD_LIMIT*1000);
+ }catch(e){releaseMicrophone();activeRecorder=null;setRecordingUI(false,false);$('recordStatus').textContent='マイクが使えませんでした。ブラウザのマイクの設定をたしかめてください。';console.error(e);}
+};
+$('useSample').onclick=()=>{if(!sampleData||recordingBusy)return;useVoice(sampleData,'sample','kaeru-voice.wav');$('recordStatus').textContent='見本の声にもどしました。自分の声をもう一度録音することもできます。';setRecordTime(0);if(recordURL){URL.revokeObjectURL(recordURL);recordURL=null;}};
+window.addEventListener('pagehide',()=>{if(activeRecorder&&activeRecorder.state!=='inactive')endRecording();releaseMicrophone();});
+(async()=>{try{
+ const r=await fetch('kaeru-voice.wav');if(!r.ok)throw Error('sample');
+ sampleData=await decodeMono(await r.arrayBuffer());
+ if(sourceKind==='sample')useVoice(sampleData,'sample','kaeru-voice.wav');
+ $('useSample').disabled=recordingBusy;
+}catch(e){if(!data)$('status').textContent='見本の声を読みこめませんでした。自分の声は録音できます。';console.error(e)}})();
+</script><script src="voice-effects.js?v=20261227d"></script></body></html>
